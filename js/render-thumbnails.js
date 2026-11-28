@@ -15,6 +15,8 @@ const createPicture = ({url, description, likes, comments}) => {
 const renderPictures = (pictures, onPictureClick) => {
   const fragment = document.createDocumentFragment();
 
+  picturesContainer.querySelectorAll('.picture').forEach((picture) => picture.remove());
+
   pictures.forEach((picture) => {
     const pictureElement = createPicture(picture);
     pictureElement.addEventListener('click', (event) => {
