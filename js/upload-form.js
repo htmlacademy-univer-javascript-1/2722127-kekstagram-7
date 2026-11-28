@@ -2,6 +2,7 @@ import { resetScale } from './image-scale.js';
 import { resetEffect } from './image-effects.js';
 import { sendData } from './api.js';
 import { showSuccessMessage, showErrorMessage } from './messages.js';
+import { showImagePreview, resetImagePreview } from './image-preview.js';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const fileInput = uploadForm.querySelector('.img-upload__input');
@@ -48,16 +49,22 @@ function closeUploadForm() {
   fileInput.value = '';
   resetScale();
   resetEffect();
+  resetImagePreview();
   pristine.reset();
 }
 
 fileInput.addEventListener('change', () => {
-  if (fileInput.files.length > 0) {
+  const file = fileInput.files[0];
+
+  if (file && file.type.startsWith('image/')) {
+    showImagePreview(file);
     resetScale();
     resetEffect();
     uploadOverlay.classList.remove('hidden');
     document.body.classList.add('modal-open');
     document.addEventListener('keydown', onDocumentKeydown);
+  } else {
+    fileInput.value = '';
   }
 });
 
