@@ -553,6 +553,11 @@ main {
   display: none;
 }
 
+.effect-level__slider {
+  width: 455px;
+  margin: 7px auto 0;
+}
+
 
 /**
  * Блок с эффектами, которые можно применить к изображению
