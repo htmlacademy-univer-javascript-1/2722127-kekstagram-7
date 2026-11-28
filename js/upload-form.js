@@ -1,0 +1,56 @@
+const uploadForm = document.querySelector('.img-upload__form');
+const fileInput = uploadForm.querySelector('.img-upload__input');
+const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
+const cancelButton = uploadForm.querySelector('.img-upload__cancel');
+const hashtagsInput = uploadForm.querySelector('.text__hashtags');
+const descriptionInput = uploadForm.querySelector('.text__description');
+
+const hashtagPattern = /^#[\p{L}\p{N}]{1,19}$/u;
+const maxHashtags = 5;
+
+const pristine = new window.Pristine(uploadForm, {
+  classTo: 'img-upload__field-wrapper',
+  errorClass: 'img-upload__field-wrapper--error',
+  errorTextParent: 'img-upload__field-wrapper',
+  errorTextClass: 'img-upload__error-text',
+}, false);
+
+const getHashtags = (value) => value.trim() ? value.trim().split(/\s+/) : [];
+
+pristine.addValidator(hashtagsInput, (value) => getHashtags(value).every((tag) => hashtagPattern.test(tag)), 'Хэш-тег должен начинаться с # и содержать до 19 букв или цифр');
+pristine.addValidator(hashtagsInput, (value) => getHashtags(value).length <= maxHashtags, 'Нельзя указать больше пяти хэш-тегов');
+pristine.addValidator(hashtagsInput, (value) => {
+  const hashtags = getHashtags(value).map((tag) => tag.toLowerCase());
+  return hashtags.length === new Set(hashtags).size;
+}, 'Хэш-теги не должны повторяться');
+
+const onDocumentKeydown = (event) => {
+  if (event.key === 'Escape' && document.activeElement !== hashtagsInput && document.activeElement !== descriptionInput) {
+    closeUploadForm();
+  }
+};
+
+function closeUploadForm() {
+  uploadOverlay.classList.add('hidden');
+  document.body.classList.remove('modal-open');
+  document.removeEventListener('keydown', onDocumentKeydown);
+  uploadForm.reset();
+  fileInput.value = '';
+  pristine.reset();
+}
+
+fileInput.addEventListener('change', () => {
+  if (fileInput.files.length > 0) {
+    uploadOverlay.classList.remove('hidden');
+    document.body.classList.add('modal-open');
+    document.addEventListener('keydown', onDocumentKeydown);
+  }
+});
+
+cancelButton.addEventListener('click', closeUploadForm);
+
+uploadForm.addEventListener('submit', (event) => {
+  if (!pristine.validate()) {
+    event.preventDefault();
+  }
+});
