@@ -1,5 +1,7 @@
 import { resetScale } from './image-scale.js';
 import { resetEffect } from './image-effects.js';
+import { sendData } from './api.js';
+import { showSuccessMessage, showErrorMessage } from './messages.js';
 
 const uploadForm = document.querySelector('.img-upload__form');
 const fileInput = uploadForm.querySelector('.img-upload__input');
@@ -7,6 +9,7 @@ const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
 const cancelButton = uploadForm.querySelector('.img-upload__cancel');
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const descriptionInput = uploadForm.querySelector('.text__description');
+const submitButton = uploadForm.querySelector('.img-upload__submit');
 
 const hashtagPattern = /^#[\p{L}\p{N}]{1,19}$/u;
 const maxHashtags = 5;
@@ -28,6 +31,10 @@ pristine.addValidator(hashtagsInput, (value) => {
 }, 'Хэш-теги не должны повторяться');
 
 const onDocumentKeydown = (event) => {
+  if (document.querySelector('.error')) {
+    return;
+  }
+
   if (event.key === 'Escape' && document.activeElement !== hashtagsInput && document.activeElement !== descriptionInput) {
     closeUploadForm();
   }
@@ -56,8 +63,22 @@ fileInput.addEventListener('change', () => {
 
 cancelButton.addEventListener('click', closeUploadForm);
 
-uploadForm.addEventListener('submit', (event) => {
+uploadForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+
   if (!pristine.validate()) {
-    event.preventDefault();
+    return;
+  }
+
+  submitButton.disabled = true;
+
+  try {
+    await sendData(new FormData(uploadForm));
+    closeUploadForm();
+    showSuccessMessage();
+  } catch (error) {
+    showErrorMessage(error);
+  } finally {
+    submitButton.disabled = false;
   }
 });
